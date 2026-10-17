@@ -1,0 +1,14 @@
+{# Fallback chat template for tokenizers that do not define one (e.g. OLMo-2 Base).
+   Matches the "User:" / "Assistant:" format used in evaluation fallbacks.
+   Required for transformers >= 4.44 and vLLM chat completion API. #}
+{% for message in messages %}
+{% if message['role'] == 'user' %}User: {{ message['content'] }}
+
+{% elif message['role'] == 'assistant' %}Assistant: {{ message['content'] }}
+
+{% elif message['role'] == 'system' %}{{ message['content'] }}
+
+{% endif %}
+{% endfor %}
+{% if add_generation_prompt %}Assistant:
+{% endif %}

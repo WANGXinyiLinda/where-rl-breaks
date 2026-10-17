@@ -1,0 +1,83 @@
+diff --git a/olmo/checkpoint.py b/olmo/checkpoint.py
+index 9453a69..1df2790 100644
+--- a/olmo/checkpoint.py
++++ b/olmo/checkpoint.py
+@@ -1,6 +1,7 @@
+ import gc
+ import io
+ import logging
++import os
+ import pickle
+ import shutil
+ import traceback
+@@ -314,6 +315,29 @@ def load_state_dict(
+             pass
+ 
+     path = resource_path(str(checkpoint_dir).rstrip("/"), fname, local_cache=local_cache)
++    
++    # Handle Python 3.12 vs 3.13 compatibility for pathlib._local
++    # In Python 3.13, pathlib was reorganized and _local was introduced
++    # Checkpoints saved with 3.13 won't load in 3.12 without this workaround
++    import sys
++    if sys.version_info < (3, 13):
++        # Create a dummy pathlib._local module for compatibility
++        import types
++        import pathlib as pathlib_module
++        if not hasattr(pathlib_module, '_local'):
++            # Create dummy _local module
++            _local = types.ModuleType('pathlib._local')
++            # Add common classes that might be in _local in Python 3.13
++            if hasattr(pathlib_module, 'Path'):
++                _local.Path = pathlib_module.Path
++            if hasattr(pathlib_module, 'PurePath'):
++                _local.PurePath = pathlib_module.PurePath
++            if hasattr(pathlib_module, 'PosixPath'):
++                _local.PosixPath = pathlib_module.PosixPath
++            if hasattr(pathlib_module, 'WindowsPath'):
++                _local.WindowsPath = pathlib_module.WindowsPath
++            sys.modules['pathlib._local'] = _local
++    
+     return torch.load(path, map_location=map_location, weights_only=False)
+ 
+ 
+@@ -1926,20 +1950,37 @@ class OlmoCoreCheckpointer(Checkpointer):
+                 (checkpoint_dir / "model").mkdir(exist_ok=True, parents=True)
+                 (checkpoint_dir / "optim").mkdir(exist_ok=True, parents=True)
+                 (checkpoint_dir / "train").mkdir(exist_ok=True, parents=True)
++                # Force filesystem sync for network filesystems (GPFS, NFS, etc.)
++                try:
++                    for subdir in ["model", "optim", "train"]:
++                        dir_path = checkpoint_dir / subdir
++                        fd = os.open(str(dir_path), os.O_RDONLY)
++                        os.fsync(fd)
++                        os.close(fd)
++                except (OSError, AttributeError) as e:
++                    # fsync may not be supported on all filesystems
++                    pass
+             barrier()
+ 
++            # Increased timeout for network filesystems with metadata caching
+             wait_for(
+-                lambda: (checkpoint_dir / "model").exists(), "Waiting for checkpoint model directory", timeout=10.0
++                lambda: (checkpoint_dir / "model").exists(), "Waiting for checkpoint model directory", timeout=30.0
+             )
+ 
+             wait_for(
+-                lambda: (checkpoint_dir / "optim").exists(), "Waiting for checkpoint optim directory", timeout=10.0
++                lambda: (checkpoint_dir / "optim").exists(), "Waiting for checkpoint optim directory", timeout=30.0
+             )
+ 
+             wait_for(
+-                lambda: (checkpoint_dir / "train").exists(), "Waiting for checkpoint train directory", timeout=10.0
++                lambda: (checkpoint_dir / "train").exists(), "Waiting for checkpoint train directory", timeout=30.0
+             )
+ 
++            # CRITICAL FIX: Barrier to ensure ALL ranks have confirmed directories exist
++            # before ANY rank proceeds. This prevents race condition where fast ranks
++            # exit the context manager and rename the temp directory while slow ranks
++            # are still checking for subdirectories.
++            barrier()
++
+             local_files_created = save_model_and_optim_state(
+                 checkpoint_dir, dist_model, optim, save_overwrite=self.cfg.save_overwrite
+             )

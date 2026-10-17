@@ -1,0 +1,7 @@
+Copyright 2023-2024 Bytedance Ltd. and/or its affiliates 
+This copy of verl is modified. It is the code release for the paper
+"Where RL Breaks: Localizing and Repairing Failures via Targeted Continued Pretraining"
+(Xinyi Wang and Danqi Chen, 2026); see README.md. The base is verl commit 214d0f0a
+(https://github.com/volcengine/verl); the additions live mainly in mining/, scripts/, data/,
+data_preprocess/, evaluation/ and a small number of files under verl/ (pretrain-mode SFT trainer,
+reward functions, a verifier reward worker, rollout logging).

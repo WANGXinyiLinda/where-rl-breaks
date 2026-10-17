@@ -1,0 +1,77 @@
+{
+  "index": "../infini-gram/index/olmoe-mix-0924-nodclm",
+  "lists": {
+    "gsm8k_failure": {
+      "counts": {
+        "which is incorrect": 11059,
+        "Let's correct": 151,
+        "there's a mistake": 1149,
+        "doesn't make sense": 96319,
+        "However, let's": 2107,
+        "Let's recheck": 25,
+        "have a negative number of": 513,
+        "we'll round": 174,
+        "can't have half": 100,
+        "we know it takes": 51,
+        "or a mistake in": 669,
+        "because we can't": 16973,
+        "there's a misunderstanding": 550,
+        "However, based on the": 25355,
+        "need to recheck the": 253,
+        "be a mistake in": 1305
+      },
+      "median": 609.5,
+      "mean": 9797.0625,
+      "min": 25,
+      "max": 96319
+    },
+    "gsm8k_high_acc": {
+      "counts": {
+        "weeks in a month, so": 3,
+        "on Monday, which is": 36,
+        "will be three times as old": 126,
+        "weeks, so she has saved": 0,
+        "square feet of fabric.": 5,
+        "pizza is cut into": 187,
+        "pies, and each pie": 0,
+        "ories per ounce, so": 0,
+        "old two years ago.": 0,
+        "macaroni and cheese": 1089,
+        "is half as big as Tim": 0,
+        "in a month, so he": 0,
+        "five notebooks, so": 0,
+        "each week, she will need": 0,
+        "dozen, so he makes": 0,
+        "dimes, which is": 2
+      },
+      "median": 0.0,
+      "mean": 90.5,
+      "min": 0,
+      "max": 1089
+    },
+    "multi_failure": {
+      "counts": {
+        "to calculate the area": 16531,
+        "a negative number of": 2750,
+        "Let's re": 5058,
+        "recheck": 52009,
+        ": we are given": 21,
+        "in the problem statement": 5506,
+        "the nearest whole number": 9141,
+        "recheck the steps": 15,
+        "since we can": 83807,
+        "a mistake in the": 16902,
+        "it seems there": 24368,
+        "a fraction of a": 27188,
+        "we set up": 77287,
+        "find out how long": 1480,
+        "set up the equation": 1381,
+        "'t make sense": 2
+      },
+      "median": 7323.5,
+      "mean": 20215.375,
+      "min": 2,
+      "max": 83807
+    }
+  }
+}

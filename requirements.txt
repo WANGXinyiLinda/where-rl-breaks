@@ -1,0 +1,14 @@
+# Extras the paper code needs beyond `pip install -e .`, which installs verl and its dependencies
+# (numpy, pandas, transformers, ray, ...). PyTorch, transformers 4.55.4 and vLLM 0.10.0 come from the
+# Docker image verlai/verl:app-verl0.5-transformers4.55.4-vllm0.10.0-mcore0.13.0-te2.2 (or install vllm yourself).
+math_verify            # rule-based grader (evaluation/simple-evals, mining/rescore_rollouts.py)
+infini_gram            # local-index retrieval (mining/search.py, count_queries.py, sample_random_docs.py); Linux only
+tqdm
+requests               # mining/infini_gram_api.py, stage1/download_checkpoints.py
+openai                 # evaluation/simple-evals samplers (talk to the local vLLM server)
+httpx
+jinja2                 # evaluation/simple-evals/common.py (HTML reports)
+huggingface_hub[cli]   # huggingface-cli download (./run.sh data general_reasoner)
+# optional: --semantic_merge in mining/mine_patterns.py
+# sentence-transformers
+# scikit-learn

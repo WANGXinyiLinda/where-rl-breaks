@@ -1,0 +1,77 @@
+{
+  "index": "../infini-gram/index/dolmino-mix-1124",
+  "lists": {
+    "gsm8k_failure": {
+      "counts": {
+        "which is incorrect": 46555,
+        "Let's correct": 136809,
+        "there's a mistake": 88870,
+        "doesn't make sense": 273172,
+        "However, let's": 13141,
+        "Let's recheck": 228212,
+        "have a negative number of": 46499,
+        "we'll round": 143743,
+        "can't have half": 326399,
+        "we know it takes": 16646,
+        "or a mistake in": 3238,
+        "because we can't": 69464,
+        "there's a misunderstanding": 15909,
+        "However, based on the": 49593,
+        "need to recheck the": 63704,
+        "be a mistake in": 38337
+      },
+      "median": 56648.5,
+      "mean": 97518.1875,
+      "min": 3238,
+      "max": 326399
+    },
+    "gsm8k_high_acc": {
+      "counts": {
+        "weeks in a month, so": 11314,
+        "on Monday, which is": 7550,
+        "will be three times as old": 9849,
+        "weeks, so she has saved": 31,
+        "square feet of fabric.": 942,
+        "pizza is cut into": 22339,
+        "pies, and each pie": 1404,
+        "ories per ounce, so": 0,
+        "old two years ago.": 865,
+        "macaroni and cheese": 5704,
+        "is half as big as Tim": 4,
+        "in a month, so he": 951,
+        "five notebooks, so": 11,
+        "each week, she will need": 42,
+        "dozen, so he makes": 0,
+        "dimes, which is": 4252
+      },
+      "median": 946.5,
+      "mean": 4078.625,
+      "min": 0,
+      "max": 22339
+    },
+    "multi_failure": {
+      "counts": {
+        "to calculate the area": 111755,
+        "a negative number of": 58865,
+        "Let's re": 316058,
+        "recheck": 448806,
+        ": we are given": 4,
+        "in the problem statement": 96269,
+        "the nearest whole number": 1054008,
+        "recheck the steps": 28141,
+        "since we can": 776633,
+        "a mistake in the": 109976,
+        "it seems there": 51628,
+        "a fraction of a": 1116822,
+        "we set up": 54813,
+        "find out how long": 362912,
+        "set up the equation": 448873,
+        "'t make sense": 3
+      },
+      "median": 110865.5,
+      "mean": 314722.875,
+      "min": 3,
+      "max": 1116822
+    }
+  }
+}

@@ -1,0 +1,308 @@
+import argparse
+import csv
+import os
+import time
+from pathlib import Path
+import requests
+from tqdm import tqdm
+from urllib.parse import urljoin
+
+# Retry and resume settings for large files
+DOWNLOAD_CHUNK_SIZE = 1024 * 1024  # 1MB for large files
+MAX_RETRIES = 5
+RETRY_BACKOFF = 10  # seconds
+REQUEST_TIMEOUT = 60  # seconds per read
+
+
+def download_file(url, save_path, chunk_size=DOWNLOAD_CHUNK_SIZE):
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    existing_size = 0
+    if save_path.exists():
+        existing_size = save_path.stat().st_size
+
+    # Check if server supports Range (resumable)
+    head = requests.head(url, timeout=30)
+    head.raise_for_status()
+    total_size = int(head.headers.get('content-length', 0))
+    accept_ranges = head.headers.get('accept-ranges', '').lower() == 'bytes'
+
+    if existing_size >= total_size and total_size > 0:
+        return  # already complete
+    if existing_size > 0 and not accept_ranges:
+        # Partial file but server doesn't support resume; remove and start over
+        save_path.unlink()
+        existing_size = 0
+
+    last_error = None
+    for attempt in range(MAX_RETRIES):
+        try:
+            headers = {}
+            mode = 'wb'
+            start_byte = 0
+            if existing_size > 0 and accept_ranges:
+                headers['Range'] = f'bytes={existing_size}-'
+                start_byte = existing_size
+                mode = 'ab'
+
+            response = requests.get(
+                url,
+                stream=True,
+                headers=headers,
+                timeout=REQUEST_TIMEOUT,
+            )
+            # 206 = Partial Content (resume); 200 = full response
+            if response.status_code not in (200, 206):
+                response.raise_for_status()
+            content_length = int(response.headers.get('content-length', 0))
+            total_size = start_byte + content_length if response.status_code == 206 else content_length
+
+            with open(save_path, mode) as f:
+                with tqdm(
+                    total=total_size,
+                    initial=start_byte,
+                    unit='B',
+                    unit_scale=True,
+                    desc=save_path.name,
+                ) as pbar:
+                    for chunk in response.iter_content(chunk_size=chunk_size):
+                        if chunk:
+                            f.write(chunk)
+                            pbar.update(len(chunk))
+            return  # success
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,
+            ConnectionResetError,
+        ) as e:
+            last_error = e
+            existing_size = save_path.stat().st_size if save_path.exists() else 0
+            if attempt < MAX_RETRIES - 1:
+                wait = RETRY_BACKOFF * (attempt + 1)
+                print(f"  Connection error (attempt {attempt + 1}/{MAX_RETRIES}), retrying in {wait}s... ({e})")
+                time.sleep(wait)
+            else:
+                raise last_error
+        except requests.exceptions.Timeout as e:
+            last_error = e
+            existing_size = save_path.stat().st_size if save_path.exists() else 0
+            if attempt < MAX_RETRIES - 1:
+                wait = RETRY_BACKOFF * (attempt + 1)
+                print(f"  Timeout (attempt {attempt + 1}/{MAX_RETRIES}), retrying in {wait}s...")
+                time.sleep(wait)
+            else:
+                raise last_error
+
+def try_get_directory_listing(url):
+   # New OLMo-core format
+   new_format_files = [
+       "config.yaml",
+       "train.pt",
+       "model.safetensors",
+       "optim.safetensors",
+   ]
+   # Old trainer format
+   old_format_files = [
+       ".metadata.json",
+       "config.json",
+   ]
+   old_format_dirs = [
+       "model_and_optim",
+       "train",
+   ]
+
+   found_files = []
+   found_dirs = []
+
+   # Try new format first
+   for pattern in new_format_files:
+       try:
+           test_url = urljoin(url.rstrip('/') + '/', pattern)
+           response = requests.head(test_url)
+           response.raise_for_status()
+           found_files.append(pattern)
+       except requests.exceptions.HTTPError as e:
+           if response.status_code != 404:
+               raise
+       except requests.exceptions.RequestException:
+           raise
+
+   if found_files:
+       return found_files, []
+
+   # Try old format
+   for pattern in old_format_files:
+       try:
+           test_url = urljoin(url.rstrip('/') + '/', pattern)
+           response = requests.head(test_url)
+           response.raise_for_status()
+           found_files.append(pattern)
+       except requests.exceptions.HTTPError as e:
+           if response.status_code != 404:
+               raise
+       except requests.exceptions.RequestException:
+           raise
+
+   # Check for old format directories
+   for dir_name in old_format_dirs:
+       try:
+           # Check if directory exists by probing known files
+           if dir_name == "model_and_optim":
+               test_url = urljoin(url.rstrip('/') + '/', f"{dir_name}/.metadata")
+           else:  # train
+               test_url = urljoin(url.rstrip('/') + '/', f"{dir_name}/rank0.pt")
+           response = requests.head(test_url)
+           response.raise_for_status()
+           found_dirs.append(dir_name)
+       except requests.exceptions.HTTPError as e:
+           if response.status_code != 404:
+               raise
+       except requests.exceptions.RequestException:
+           raise
+
+   if len(found_files) <= 0 and len(found_dirs) <= 0:
+       raise ValueError(f"No checkpoint files found at {url}")
+
+   return found_files, found_dirs
+
+def discover_directory_files(url, dir_name):
+    """Discover files in a directory by probing known patterns."""
+    files = []
+    base_url = urljoin(url.rstrip('/') + '/', dir_name + '/')
+
+    if dir_name == "model_and_optim":
+        # Check for .metadata file
+        try:
+            test_url = urljoin(base_url, ".metadata")
+            response = requests.head(test_url)
+            response.raise_for_status()
+            files.append(".metadata")
+        except requests.exceptions.RequestException:
+            pass
+
+        # Probe for sharded files: __0_0.distcp, __0_1.distcp, etc.
+        for i in range(128):  # Probe up to 128 shards
+            try:
+                filename = f"__{i}_0.distcp"
+                test_url = urljoin(base_url, filename)
+                response = requests.head(test_url)
+                response.raise_for_status()
+                files.append(filename)
+            except requests.exceptions.RequestException:
+                break
+    elif dir_name == "train":
+        # Probe for rank files: rank0.pt, rank1.pt, etc.
+        for i in range(128):  # Probe up to 128 ranks
+            try:
+                filename = f"rank{i}.pt"
+                test_url = urljoin(base_url, filename)
+                response = requests.head(test_url)
+                response.raise_for_status()
+                files.append(filename)
+            except requests.exceptions.RequestException:
+                break
+
+    return files
+
+def download_checkpoint(url, save_dir):
+   base_path = Path(save_dir)
+   base_path.mkdir(parents=True, exist_ok=True)
+   print(f"Saving to: {base_path}")
+   available_files, available_dirs = try_get_directory_listing(url)
+
+   if not available_files and not available_dirs:
+       raise ValueError("Matching files not found in directory")
+
+   failed_files = []
+
+   # Download top-level files
+   for file in available_files:
+       file_url = urljoin(url.rstrip('/') + '/', file)
+       file_path = base_path / file
+       try:
+           print(f"\nDownloading: {file}")
+           download_file(file_url, file_path)
+       except requests.exceptions.Timeout:
+           print(f"Timeout error for {file}, retrying...")
+           try:
+               download_file(file_url, file_path)
+           except requests.exceptions.RequestException as e:
+               failed_files.append(file)
+               print(f"Failed to download {file}: {e}")
+       except requests.exceptions.RequestException as e:
+           failed_files.append(file)
+           print(f"Failed to download {file}: {e}")
+
+   # Download directories (old format)
+   for dir_name in available_dirs:
+       print(f"\nDiscovering files in {dir_name}/...")
+       dir_files = discover_directory_files(url, dir_name)
+       print(f"Found {len(dir_files)} files in {dir_name}/")
+
+       dir_path = base_path / dir_name
+       dir_path.mkdir(parents=True, exist_ok=True)
+
+       for file in dir_files:
+           file_url = urljoin(url.rstrip('/') + '/', f"{dir_name}/{file}")
+           file_path = dir_path / file
+           try:
+               print(f"\nDownloading: {dir_name}/{file}")
+               download_file(file_url, file_path)
+           except requests.exceptions.Timeout:
+               print(f"Timeout error for {dir_name}/{file}, retrying...")
+               try:
+                   download_file(file_url, file_path)
+               except requests.exceptions.RequestException as e:
+                   failed_files.append(f"{dir_name}/{file}")
+                   print(f"Failed to download {dir_name}/{file}: {e}")
+           except requests.exceptions.RequestException as e:
+               failed_files.append(f"{dir_name}/{file}")
+               print(f"Failed to download {dir_name}/{file}: {e}")
+
+   if failed_files:
+       print(f"\nFAILED to download these files: {failed_files}")
+
+def main():
+    parser = argparse.ArgumentParser(description='Download OLMo checkpoints')
+    subparsers = parser.add_subparsers(dest='command', help='Commands')
+    download_parser = subparsers.add_parser('download', 
+                                          help='Download checkpoints from CSV file')
+    download_parser.add_argument('csv_file', type=str,
+                               help='Path to the CSV file containing checkpoint URLs')
+    download_parser.add_argument('--step', type=str, required=True,
+                               help='Specific step number to download')
+    download_parser.add_argument('--save-dir', type=str, default='./checkpoints',
+                               help='Base directory to save downloaded checkpoints')
+    list_parser = subparsers.add_parser('list',
+                                       help='List available checkpoint steps')
+    list_parser.add_argument('csv_file', type=str,
+                            help='Path to the CSV file containing checkpoint URLs')
+    args = parser.parse_args()
+    
+    print(f"Reading CSV file: {args.csv_file}")
+    
+    with open(args.csv_file, 'r') as f:
+        reader = csv.DictReader(f)
+        urls = [(row['Step'], row['Checkpoint Directory']) for row in reader]
+    
+    if args.command == 'list':
+        print("Available steps:")
+        for step, _ in urls:
+            print(f"Step {step}")
+        return
+    elif args.step:
+        urls = [(step, url) for step, url in urls if step == args.step]
+        if not urls:
+            print(f"Error: Step {args.step} not found in the CSV file.")
+            print("Use list argument to see available checkpoint steps.")
+            return
+    
+    print(f"Saving checkpoints to: {args.save_dir}")
+    for step, url in urls:
+        print(f"\nStep {step}:")
+        print(f"URL: {url}")
+        save_path = os.path.join(args.save_dir, f"step{step}")
+        download_checkpoint(url, save_path)
+    
+
+if __name__ == "__main__":
+    main()

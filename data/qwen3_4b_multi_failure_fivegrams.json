@@ -1,0 +1,327 @@
+{
+ "note": "Qwen3-4B multi-task failure five-grams: mined on the no-CPT run at RL steps 480-520 (support>=0.1%, a(g)<=10%), scored on steps 535-595; stats = [count, correct] per run",
+ "ngrams": [
+  "not accurate . The correct",
+  ". Finally , the correct",
+  "The correct answer is John",
+  "doesn't fit . The correct",
+  ". The accurate answer is",
+  "But to directly and accurately",
+  "However , this doesn't seem",
+  "correct answer . The correct",
+  ", to provide the most",
+  "the context of the show",
+  "the question and the need",
+  ". After careful consideration ,",
+  "provide the most accurate and",
+  "\" but that's not correct",
+  "either . The correct answer",
+  "the historical context , the",
+  "correct answer in the context",
+  ", to provide a clear",
+  ". A more fitting answer",
+  ". However , to provide",
+  "constraints of the question ,",
+  "not correct either . The",
+  "the question and to provide"
+ ],
+ "stats": {
+  "none": {
+   "not accurate . The correct": [
+    201,
+    14
+   ],
+   ". Finally , the correct": [
+    149,
+    10
+   ],
+   "The correct answer is John": [
+    255,
+    29
+   ],
+   "doesn't fit . The correct": [
+    336,
+    28
+   ],
+   ". The accurate answer is": [
+    145,
+    14
+   ],
+   "But to directly and accurately": [
+    144,
+    13
+   ],
+   "However , this doesn't seem": [
+    128,
+    12
+   ],
+   "correct answer . The correct": [
+    126,
+    11
+   ],
+   ", to provide the most": [
+    67,
+    10
+   ],
+   "the context of the show": [
+    200,
+    24
+   ],
+   "the question and the need": [
+    39,
+    3
+   ],
+   ". After careful consideration ,": [
+    167,
+    9
+   ],
+   "provide the most accurate and": [
+    78,
+    9
+   ],
+   "\" but that's not correct": [
+    247,
+    19
+   ],
+   "either . The correct answer": [
+    552,
+    42
+   ],
+   "the historical context , the": [
+    97,
+    17
+   ],
+   "correct answer in the context": [
+    318,
+    38
+   ],
+   ", to provide a clear": [
+    86,
+    13
+   ],
+   ". A more fitting answer": [
+    384,
+    24
+   ],
+   ". However , to provide": [
+    212,
+    26
+   ],
+   "constraints of the question ,": [
+    92,
+    22
+   ],
+   "not correct either . The": [
+    363,
+    33
+   ],
+   "the question and to provide": [
+    93,
+    16
+   ]
+  },
+  "control": {
+   "not accurate . The correct": [
+    13,
+    0
+   ],
+   ". Finally , the correct": [
+    2,
+    0
+   ],
+   "The correct answer is John": [
+    30,
+    3
+   ],
+   "doesn't fit . The correct": [
+    0,
+    0
+   ],
+   ". The accurate answer is": [
+    5,
+    0
+   ],
+   "But to directly and accurately": [
+    0,
+    0
+   ],
+   "However , this doesn't seem": [
+    1,
+    0
+   ],
+   "correct answer . The correct": [
+    144,
+    15
+   ],
+   ", to provide the most": [
+    2,
+    0
+   ],
+   "the context of the show": [
+    4,
+    0
+   ],
+   "the question and the need": [
+    2,
+    0
+   ],
+   ". After careful consideration ,": [
+    16,
+    0
+   ],
+   "provide the most accurate and": [
+    1,
+    0
+   ],
+   "\" but that's not correct": [
+    2,
+    0
+   ],
+   "either . The correct answer": [
+    256,
+    8
+   ],
+   "the historical context , the": [
+    13,
+    2
+   ],
+   "correct answer in the context": [
+    7,
+    0
+   ],
+   ", to provide a clear": [
+    1,
+    0
+   ],
+   ". A more fitting answer": [
+    4,
+    1
+   ],
+   ". However , to provide": [
+    11,
+    1
+   ],
+   "constraints of the question ,": [
+    9,
+    0
+   ],
+   "not correct either . The": [
+    286,
+    12
+   ],
+   "the question and to provide": [
+    0,
+    0
+   ]
+  },
+  "ours": {
+   "not accurate . The correct": [
+    18,
+    4
+   ],
+   ". Finally , the correct": [
+    0,
+    0
+   ],
+   "The correct answer is John": [
+    85,
+    15
+   ],
+   "doesn't fit . The correct": [
+    1,
+    0
+   ],
+   ". The accurate answer is": [
+    2,
+    1
+   ],
+   "But to directly and accurately": [
+    1,
+    1
+   ],
+   "However , this doesn't seem": [
+    17,
+    4
+   ],
+   "correct answer . The correct": [
+    1360,
+    227
+   ],
+   ", to provide the most": [
+    9,
+    4
+   ],
+   "the context of the show": [
+    3,
+    0
+   ],
+   "the question and the need": [
+    0,
+    0
+   ],
+   ". After careful consideration ,": [
+    131,
+    24
+   ],
+   "provide the most accurate and": [
+    2,
+    2
+   ],
+   "\" but that's not correct": [
+    0,
+    0
+   ],
+   "either . The correct answer": [
+    490,
+    66
+   ],
+   "the historical context , the": [
+    3,
+    0
+   ],
+   "correct answer in the context": [
+    14,
+    6
+   ],
+   ", to provide a clear": [
+    0,
+    0
+   ],
+   ". A more fitting answer": [
+    11,
+    4
+   ],
+   ". However , to provide": [
+    22,
+    8
+   ],
+   "constraints of the question ,": [
+    22,
+    10
+   ],
+   "not correct either . The": [
+    247,
+    30
+   ],
+   "the question and to provide": [
+    0,
+    0
+   ]
+  }
+ },
+ "set_level": {
+  "none": [
+   3123,
+   0.108
+  ],
+  "control": [
+   594,
+   0.062
+  ],
+  "ours": [
+   2140,
+   0.176
+  ]
+ },
+ "rollouts_per_run": 156160
+}

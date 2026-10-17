@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Where RL Breaks: Localizing and Repairing Failures via Targeted Continued Pretraining"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Xinyi
+  - family-names: Chen
+    given-names: Danqi
+repository-code: "https://github.com/WANGXinyiLinda/where-rl-breaks"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "Where RL Breaks: Localizing and Repairing Failures via Targeted Continued Pretraining"
+  authors:
+    - family-names: Wang
+      given-names: Xinyi
+    - family-names: Chen
+      given-names: Danqi
+  year: 2026
+  journal: "arXiv preprint"
+  notes: "Placeholder: update with the arXiv identifier or venue once available."
