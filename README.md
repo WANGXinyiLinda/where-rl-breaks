@@ -1,7 +1,7 @@
 # Where RL Breaks: Localizing and Repairing Failures via Targeted Continued Pretraining
 
 Code for the paper *Where RL Breaks: Localizing and Repairing Failures via Targeted Continued
-Pretraining* (Xinyi Wang and Danqi Chen, 2026). When RL with verifiable rewards
+Pretraining* ([arXiv](https://arxiv.org/abs/2610.25836)). When RL with verifiable rewards
 fails, the failures are localized: a small set of *n*-grams in the policy's own rollouts predicts
 which rollouts fail. We use those failure *n*-grams as exact-match queries into the pretraining
 corpus, retrieve about 35M tokens, and continue pretraining the base model on them before RL, which
@@ -61,11 +61,12 @@ are the public Hugging Face releases (OLMo2, Qwen3), including allenai's stage-1
 ## Citation
 
 ```bibtex
-@article{wang2026whererlbreaks,
-  title   = {Where RL Breaks: Localizing and Repairing Failures via Targeted Continued Pretraining},
-  author  = {Wang, Xinyi and Chen, Danqi},
-  journal = {arXiv preprint},
-  year    = {2026}
+@article{wang2026rlbreaks,
+  title={Where RL Breaks: Localizing and Repairing Failures via Targeted Continued Pretraining},
+  author={Wang, Xinyi and Chen, Danqi},
+  journal={arXiv preprint arXiv:2610.25836},
+  year={2026},
+  url={https://arxiv.org/abs/2610.25836}
 }
 ```
 
